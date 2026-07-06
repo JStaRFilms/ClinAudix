@@ -8,7 +8,7 @@ import type { CorrectiveActionPlan } from './components/CorrectiveActionPlanBuil
 import { RecordsAutosave } from './components/RecordsAutosave';
 import type { SavedDraft } from './components/RecordsAutosave';
 import { storage } from './services/storage';
-import type { AuditResponses, AuditSession } from './services/storage';
+import type { AuditMetadata, AuditResponses, AuditSession } from './services/storage';
 import { auditRecordsService } from './services/auditRecords';
 import type { DatabaseSaveStatus } from './services/auditRecords';
 import { Wifi, WifiOff, FileText, ClipboardCheck, Award, FileWarning, Database, Stethoscope } from 'lucide-react';
@@ -34,15 +34,38 @@ function App() {
   const [databaseStatus, setDatabaseStatus] = useState<DatabaseSaveStatus>('idle');
 
   // Active Audit State
-  const [metadata, setMetadata] = useState({
+  const [metadata, setMetadata] = useState<AuditMetadata>({
     id: Date.now().toString(),
     hospitalName: '',
+    location: '',
     auditorName: '',
     auditDate: new Date().toISOString().split('T')[0],
     unitId: 'ae'
   });
   const [responses, setResponses] = useState<AuditResponses>({});
   const [cap, setCap] = useState<CorrectiveActionPlan>(createEmptyCap());
+
+  // Existing Record inline prompt/card states
+  const [matchDismissedForSessionId, setMatchDismissedForSessionId] = useState<string | null>(null);
+
+  const matchedDraft = drafts.find(draft =>
+    metadata.hospitalName &&
+    metadata.location &&
+    draft.metadata.id !== metadata.id &&
+    draft.metadata.hospitalName.trim().toLowerCase() === metadata.hospitalName.trim().toLowerCase() &&
+    (draft.metadata.location ?? '').trim().toLowerCase() === metadata.location.trim().toLowerCase()
+  );
+
+  const startNewSessionFromMatch = () => {
+    const newSessionId = Date.now().toString();
+    setMetadata(prev => ({
+      ...prev,
+      id: newSessionId
+    }));
+    setResponses({});
+    setCap(createEmptyCap());
+    setMatchDismissedForSessionId(newSessionId);
+  };
 
   // Connection indicator listeners
   useEffect(() => {
@@ -97,6 +120,7 @@ function App() {
       setMetadata({
         id: Date.now().toString(),
         hospitalName: '',
+        location: '',
         auditorName: '',
         auditDate: new Date().toISOString().split('T')[0],
         unitId: 'ae'
@@ -136,9 +160,9 @@ function App() {
 
       {/* Session Details Indicator (Pinned Info Banner) */}
       {metadata.hospitalName && (
-        <section className="bg-slate-900 border-b border-slate-800/80 px-4 py-2 text-xs text-slate-300">
+        <section className="bg-slate-900 border-b border-slate-800/80 px-4 py-2 text-xs text-slate-350">
           <div className="max-w-4xl mx-auto flex flex-wrap gap-x-6 gap-y-1 justify-between font-medium">
-            <span>Facility: <strong className="text-white">{metadata.hospitalName}</strong></span>
+            <span>Facility: <strong className="text-white">{metadata.hospitalName}</strong>{metadata.location && <span className="text-slate-400"> ({metadata.location})</span>}</span>
             <span>Unit: <strong className="text-indigo-300">{currentUnit.name}</strong></span>
             <span>Auditor: <strong className="text-white">{metadata.auditorName || 'Not Set'}</strong></span>
           </div>
@@ -177,7 +201,37 @@ function App() {
         {/* Tab Content Router */}
         <section className="space-y-6">
           {activeTab === 'metadata' && (
-            <AuditMetadataForm metadata={metadata} onChange={setMetadata} />
+            <div className="space-y-6">
+              {matchedDraft && matchDismissedForSessionId !== metadata.id && (
+                <div className="bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-xl mx-auto">
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-white text-sm flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-indigo-400" />
+                      Existing Record Found
+                    </h4>
+                    <p className="text-xs text-slate-350 leading-relaxed">
+                      An audit record for <strong className="text-white">{metadata.hospitalName} ({metadata.location})</strong> already exists. 
+                      Would you like to resume it or start a new record?
+                    </p>
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    <button
+                      onClick={startNewSessionFromMatch}
+                      className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-2 rounded-xl transition-all font-semibold cursor-pointer"
+                    >
+                      Start New
+                    </button>
+                    <button
+                      onClick={() => loadDraft(matchedDraft.metadata.id)}
+                      className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-2 rounded-xl transition-all font-semibold shadow cursor-pointer"
+                    >
+                      Open Draft
+                    </button>
+                  </div>
+                </div>
+              )}
+              <AuditMetadataForm metadata={metadata} onChange={setMetadata} drafts={drafts} />
+            </div>
           )}
 
           {activeTab === 'audit' && (

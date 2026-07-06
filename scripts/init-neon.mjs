@@ -28,18 +28,10 @@ if (!databaseUrl) {
 const sql = neon(databaseUrl);
 
 await sql`
-  CREATE TABLE IF NOT EXISTS facilities (
-    id VARCHAR(50) PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    state VARCHAR(100) NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-  )
-`;
-
-await sql`
   CREATE TABLE IF NOT EXISTS audit_records (
     id VARCHAR(50) PRIMARY KEY,
     facility_name VARCHAR(255) NOT NULL,
+    facility_location VARCHAR(255) NOT NULL DEFAULT '',
     auditor_name VARCHAR(255) NOT NULL,
     audit_date DATE NOT NULL,
     unit_id VARCHAR(50) NOT NULL,
@@ -50,30 +42,12 @@ await sql`
   )
 `;
 
+await sql`
+  ALTER TABLE audit_records ADD COLUMN IF NOT EXISTS facility_location VARCHAR(255) NOT NULL DEFAULT ''
+`;
+
 await sql`CREATE INDEX IF NOT EXISTS idx_audit_records_facility ON audit_records(facility_name)`;
 await sql`CREATE INDEX IF NOT EXISTS idx_audit_records_date ON audit_records(audit_date)`;
 await sql`CREATE INDEX IF NOT EXISTS idx_audit_records_unit ON audit_records(unit_id)`;
 
-const facilities = [
-  ['fethae', 'Federal Teaching Hospital, Ado-Ekiti (FETHAE)', 'Ekiti'],
-  ['eksuth', 'Ekiti State University Teaching Hospital (EKSUTH)', 'Ekiti'],
-  ['abuad', 'Afe Babalola University Multi-System Hospital (ABUAD MSH)', 'Ekiti'],
-  ['ssh-ado', 'State Specialist Hospital, Ado-Ekiti', 'Ekiti'],
-  ['luth', 'Lagos University Teaching Hospital (LUTH)', 'Lagos'],
-  ['uch', 'University College Hospital (UCH), Ibadan', 'Oyo'],
-  ['oauthc', 'Obafemi Awolowo University Teaching Hospitals Complex (OAUTHC)', 'Osun'],
-  ['nha', 'National Hospital, Abuja', 'FCT'],
-];
-
-for (const [id, name, state] of facilities) {
-  await sql`
-    INSERT INTO facilities (id, name, state)
-    VALUES (${id}, ${name}, ${state})
-    ON CONFLICT (id) DO UPDATE SET
-      name = EXCLUDED.name,
-      state = EXCLUDED.state
-  `;
-}
-
-const [{ count }] = await sql`SELECT COUNT(*)::int AS count FROM facilities`;
-console.log(`Neon schema ready. Facilities available: ${count}`);
+console.log('Neon schema ready. Audit records table is available.');

@@ -2,13 +2,7 @@ import React from 'react';
 import { Database, Trash2, ArrowUpRight, Wifi, WifiOff, FileText, Cloud, CheckCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import type { DatabaseSaveStatus } from '../services/auditRecords';
 
-interface AuditMetadata {
-  id: string;
-  hospitalName: string;
-  auditorName: string;
-  auditDate: string;
-  unitId: string;
-}
+import type { AuditMetadata } from '../services/storage';
 
 export interface SavedDraft {
   metadata: AuditMetadata;
@@ -136,10 +130,15 @@ export const RecordsAutosave: React.FC<RecordsAutosaveProps> = ({
                 className="bg-slate-900 border border-slate-750 rounded-xl p-4 flex items-center justify-between gap-4 hover:border-slate-700 transition-all"
               >
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5">
                     <span className="font-bold text-slate-250 text-xs truncate">
                       {draft.metadata.hospitalName || 'Unnamed Facility'}
                     </span>
+                    {draft.metadata.location && (
+                      <span className="text-[10px] text-slate-400 font-medium">
+                        ({draft.metadata.location})
+                      </span>
+                    )}
                     <span className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-indigo-300 font-semibold border border-slate-700">
                       {draft.metadata.unitId}
                     </span>

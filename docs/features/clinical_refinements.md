@@ -54,7 +54,13 @@ We will import Google Fonts and configure custom colors under `@theme` to overri
 - Passes `isOnline` down to `RecordsAutosave`.
 
 ### F. Neon SQL Schema (`docs/database/neon_schema.sql`)
-- Script to initialize the tables.
+- Script to initialize the tables, now including `facility_location`.
 
 ### G. `.env.example`
 - Database connection placeholders.
+
+## 3. July 2026 Facility & Location Refinement
+- **No Prefilled/Seeded Facilities**: Completely decoupled the client from hardcoded lists or seeded facility tables. Decoupled `AuditMetadataForm` from `/api/facilities` and removed obsolete services (`src/services/facilities.ts`, `api/facilities.js`).
+- **Location Field & Type Integration**: Added `location` to `AuditMetadata` and mapped it to the `facility_location` table column in Neon. Location is populated throughout the types, saved drafts list, pinned header, and database schema.
+- **Local History Autofill Suggestions**: Unique hospital and location names are derived from local saved records and supplied via `<datalist>` autofills and clickable history badges.
+- **Existing Draft Prompt Card**: Automatically detects if the typed/selected hospital+location matches an existing saved draft. Prompts the user inline to either load the existing draft or start a new audit record (generating a new session ID, clearing responses/CAP, but keeping the metadata).

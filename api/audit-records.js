@@ -16,7 +16,7 @@ export default async function handler(request, response) {
   try {
     if (request.method === 'GET') {
       const rows = await sql`
-        SELECT id, facility_name, auditor_name, audit_date, unit_id, responses, cap, updated_at, created_at
+        SELECT id, facility_name, facility_location, auditor_name, audit_date, unit_id, responses, cap, updated_at, created_at
         FROM audit_records
         ORDER BY updated_at DESC
         LIMIT 100
@@ -27,6 +27,7 @@ export default async function handler(request, response) {
         metadata: {
           id: row.id,
           hospitalName: row.facility_name,
+          location: row.facility_location,
           auditorName: row.auditor_name,
           auditDate: toIsoDate(row.audit_date).slice(0, 10),
           unitId: row.unit_id,
@@ -54,6 +55,7 @@ export default async function handler(request, response) {
         INSERT INTO audit_records (
           id,
           facility_name,
+          facility_location,
           auditor_name,
           audit_date,
           unit_id,
@@ -63,6 +65,7 @@ export default async function handler(request, response) {
         ) VALUES (
           ${metadata.id},
           ${metadata.hospitalName},
+          ${metadata.location ?? ''},
           ${metadata.auditorName ?? ''},
           ${metadata.auditDate},
           ${metadata.unitId},
@@ -72,6 +75,7 @@ export default async function handler(request, response) {
         )
         ON CONFLICT (id) DO UPDATE SET
           facility_name = EXCLUDED.facility_name,
+          facility_location = EXCLUDED.facility_location,
           auditor_name = EXCLUDED.auditor_name,
           audit_date = EXCLUDED.audit_date,
           unit_id = EXCLUDED.unit_id,

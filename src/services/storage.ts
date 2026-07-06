@@ -4,6 +4,7 @@ import type { CorrectiveActionPlan } from '../components/CorrectiveActionPlanBui
 export interface AuditMetadata {
   id: string;
   hospitalName: string;
+  location: string;
   auditorName: string;
   auditDate: string;
   unitId: string;
@@ -34,7 +35,14 @@ export const storage = {
     const data = localStorage.getItem(`${STORAGE_PREFIX}${id}`);
     if (!data) return null;
     try {
-      return JSON.parse(data) as AuditSession;
+      const session = JSON.parse(data) as AuditSession;
+      return {
+        ...session,
+        metadata: {
+          ...session.metadata,
+          location: session.metadata.location ?? '',
+        },
+      };
     } catch {
       return null;
     }
