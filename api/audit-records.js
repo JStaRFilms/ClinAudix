@@ -15,6 +15,8 @@ function getDeviceId(request) {
 }
 
 export default async function handler(request, response) {
+  response.setHeader('Cache-Control', 'no-store');
+
   if (!process.env.DATABASE_URL) {
     response.status(503).json({ error: 'DATABASE_URL is not configured on the server.' });
     return;

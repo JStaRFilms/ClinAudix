@@ -34,9 +34,9 @@ pnpm run lint
 - **Search Configuration**: 
   - `public/robots.txt` governs crawler access and points to `public/sitemap.xml`.
   - `public/sitemap.xml` provides index coverage for the main site URL.
-- **OpenGraph & Twitter Card**: Fully configured inside `index.html` referencing `/social-preview.svg` for rich card previews.
+- **OpenGraph & Twitter Card**: Fully configured inside `index.html` referencing `https://clinaudix.jstarstudios.com/social-preview.png` for rich card previews.
 - **PWA Manifest & Assets**:
-  - The PWA manifest at `public/manifest.json` specifies categories (`["medical", "productivity", "utilities"]`), standard icons (`public/logo.svg`), maskable icon (`public/maskable-icon.svg`), screenshots, and home screen action shortcuts (Start New Audit, View Saved Records).
+  - The PWA manifest at `public/manifest.json` specifies categories (`["medical", "productivity", "utilities"]`), SVG and PNG icons (`public/favicon.svg`, `public/icon-192.png`, `public/icon-512.png`, `public/apple-touch-icon.png`), maskable icon (`public/maskable-icon.svg`), screenshots, and home screen action shortcuts (Start New Audit, View Saved Records).
   - PWA uses local storage key prefix `clinaudix_audit_` to maintain backward-compatibility with existing audits.
 
 ## Source material
