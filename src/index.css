@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+/* Optional custom CSS adjustments for iOS PWA momentum scrolling and theme consistency */
+@layer base {
+  html, body {
+    height: 100%;
+    overscroll-behavior-y: contain; /* Prevents pull-to-refresh on mobile */
+  }
+}
