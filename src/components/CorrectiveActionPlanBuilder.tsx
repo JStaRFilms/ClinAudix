@@ -1,6 +1,21 @@
 import React from 'react';
 import { Plus, Trash2, Save, FileSpreadsheet } from 'lucide-react';
 
+const resourceLabels: Record<'equipment' | 'training' | 'it', { label: string; placeholder: string }> = {
+  equipment: {
+    label: 'Equipment & Supplies',
+    placeholder: 'e.g., Additional ambu bags, ward monitors, suction machines'
+  },
+  training: {
+    label: 'Staff Training & Education',
+    placeholder: 'e.g., NRP certification courses, neonatal resuscitation simulations'
+  },
+  it: {
+    label: 'Technology & Software Support',
+    placeholder: 'e.g., EMR terminal installation, network connectivity improvements'
+  }
+};
+
 export interface CorrectiveActionStep {
   id: string;
   type: string; // e.g. Immediate, Systemic, Training
@@ -78,7 +93,7 @@ export const CorrectiveActionPlanBuilder: React.FC<CapBuilderProps> = ({ cap, on
           <FileSpreadsheet className="w-5 h-5 text-amber-500" />
           Corrective Action Plan (CAP) Builder
         </h3>
-        <p className="text-xs text-slate-400 mt-1">Formulate SMART remedies based on failed audit parameters.</p>
+        <p className="text-xs text-slate-400 mt-1">Identify action steps and responsibilities to address areas needing improvement.</p>
       </div>
 
       {/* Deficiency description */}
@@ -208,28 +223,31 @@ export const CorrectiveActionPlanBuilder: React.FC<CapBuilderProps> = ({ cap, on
       <div className="bg-slate-800/40 border border-slate-700/40 rounded-2xl p-5 space-y-4">
         <label className="block text-sm font-semibold text-slate-200">4. Support & Resource Requests</label>
         <div className="space-y-3">
-          {Object.keys(cap.resourcesNeeded).map((key) => (
-            <div key={key}>
-              <label className="block text-xs font-semibold text-slate-400 mb-1 capitalize">
-                {key === 'it' ? 'IT / System Needs' : `${key} Requirements`}
-              </label>
-              <input
-                type="text"
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-250 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                placeholder={`Any ${key} requests for management approval...`}
-                value={cap.resourcesNeeded[key as keyof CorrectiveActionPlan['resourcesNeeded']]}
-                onChange={(e) =>
-                  onChange({
-                    ...cap,
-                    resourcesNeeded: {
-                      ...cap.resourcesNeeded,
-                      [key]: e.target.value,
-                    },
-                  })
-                }
-              />
-            </div>
-          ))}
+          {(Object.keys(cap.resourcesNeeded) as Array<keyof CorrectiveActionPlan['resourcesNeeded']>).map((key) => {
+            const config = resourceLabels[key];
+            return (
+              <div key={key}>
+                <label className="block text-xs font-semibold text-slate-400 mb-1">
+                  {config.label}
+                </label>
+                <input
+                  type="text"
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-250 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  placeholder={config.placeholder}
+                  value={cap.resourcesNeeded[key]}
+                  onChange={(e) =>
+                    onChange({
+                      ...cap,
+                      resourcesNeeded: {
+                        ...cap.resourcesNeeded,
+                        [key]: e.target.value,
+                      },
+                    })
+                  }
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
 

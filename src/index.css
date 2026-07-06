@@ -1,9 +1,83 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
 @import "tailwindcss";
 
-/* Optional custom CSS adjustments for iOS PWA momentum scrolling and theme consistency */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Outfit', sans-serif;
+
+  /* Base backgrounds and surface colors: surgical teal/slate overrides */
+  --color-slate-950: #0a0f0d;
+  --color-slate-900: #101614;
+  --color-slate-850: #18221e;
+  --color-slate-800: #1f2c27;
+  --color-slate-750: #283933;
+  --color-slate-700: #334840;
+  --color-slate-600: #4a6359;
+  --color-slate-500: #688277;
+  --color-slate-400: #8ca398;
+  --color-slate-300: #b4c3bc;
+  --color-slate-200: #d6deda;
+  --color-slate-100: #f2ebe1; /* Warm Clinical Parchment */
+
+  /* Accent: Deep Surgical Teal (mapped to indigo) */
+  --color-indigo-950: #082320;
+  --color-indigo-900: #0e3d37;
+  --color-indigo-800: #145951;
+  --color-indigo-700: #1d7b70;
+  --color-indigo-600: #24978a; /* Vibrant Surgical Teal */
+  --color-indigo-550: #2fb1a2;
+  --color-indigo-500: #44c6b8;
+  --color-indigo-400: #6cdbd0;
+  --color-indigo-300: #9eeae1;
+  --color-indigo-200: #cff6f1;
+  --color-indigo-100: #f0fdfc;
+
+  /* Success/Green: Mapped to Clinical Olive (emerald) */
+  --color-emerald-950: #141b0d;
+  --color-emerald-900: #27341b;
+  --color-emerald-800: #3b4e28;
+  --color-emerald-700: #4e6735;
+  --color-emerald-650: #5f7d41;
+  --color-emerald-600: #71934e; /* Clinical Olive */
+  --color-emerald-500: #82a859;
+  --color-emerald-400: #a1bf82;
+  --color-emerald-300: #c1d6ab;
+  --color-emerald-200: #e0edd3;
+  --color-emerald-100: #f3f7ef;
+
+  /* Muted Warnings: Mapped to Amber */
+  --color-amber-950: #221405;
+  --color-amber-900: #3d2309;
+  --color-amber-800: #59330a;
+  --color-amber-700: #78440d;
+  --color-amber-600: #9b5710;
+  --color-amber-500: #bf6d15; /* Warm Amber */
+  --color-amber-400: #d99243;
+  --color-amber-300: #ecc589;
+  --color-amber-200: #f6ebd5;
+  --color-amber-100: #fdfaf3;
+
+  /* Red: Restrained Red */
+  --color-rose-950: #240a0a;
+  --color-rose-900: #451212;
+  --color-rose-800: #691b1b;
+  --color-rose-700: #8f2828;
+  --color-rose-600: #b33939; /* Restrained Red */
+  --color-rose-500: #cc5454;
+  --color-rose-400: #e07b7b;
+  --color-rose-350: #eba0a0;
+  --color-rose-200: #f5cfcf;
+  --color-rose-100: #fdf2f2;
+}
+
 @layer base {
   html, body {
     height: 100%;
     overscroll-behavior-y: contain; /* Prevents pull-to-refresh on mobile */
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
   }
 }

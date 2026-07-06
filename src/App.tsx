@@ -5,11 +5,13 @@ import { AuditForm } from './components/AuditForm';
 import { AuditResults } from './components/AuditResults';
 import { CorrectiveActionPlanBuilder } from './components/CorrectiveActionPlanBuilder';
 import type { CorrectiveActionPlan } from './components/CorrectiveActionPlanBuilder';
-import { CloudSync } from './components/CloudSync';
-import type { SavedDraft } from './components/CloudSync';
+import { RecordsAutosave } from './components/RecordsAutosave';
+import type { SavedDraft } from './components/RecordsAutosave';
 import { storage } from './services/storage';
 import type { AuditResponses, AuditSession } from './services/storage';
-import { Wifi, WifiOff, FileText, ClipboardCheck, Award, FileWarning, CloudSync as SyncIcon, Stethoscope } from 'lucide-react';
+import { auditRecordsService } from './services/auditRecords';
+import type { DatabaseSaveStatus } from './services/auditRecords';
+import { Wifi, WifiOff, FileText, ClipboardCheck, Award, FileWarning, Database, Stethoscope } from 'lucide-react';
 
 const createEmptyCap = (): CorrectiveActionPlan => ({
   deficiency: '',
@@ -29,6 +31,7 @@ function App() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [activeTab, setActiveTab] = useState<'metadata' | 'audit' | 'results' | 'cap' | 'sync'>('metadata');
   const [drafts, setDrafts] = useState<SavedDraft[]>([]);
+  const [databaseStatus, setDatabaseStatus] = useState<DatabaseSaveStatus>('idle');
 
   // Active Audit State
   const [metadata, setMetadata] = useState({
@@ -54,13 +57,28 @@ function App() {
     };
   }, []);
 
-  // Auto-Save Effect
+  // Local-first autosave with optional Neon persistence through the server-side API.
   useEffect(() => {
     if (!metadata.hospitalName && Object.keys(responses).length === 0) return;
+
     const session: AuditSession = { metadata, responses, cap, updatedAt: new Date().toISOString() };
     storage.saveSession(session);
     setDrafts(storage.listDrafts());
-  }, [metadata, responses, cap]);
+
+    if (!isOnline || !metadata.hospitalName) {
+      setDatabaseStatus('offline');
+      return;
+    }
+
+    setDatabaseStatus('saving');
+    const saveTimer = window.setTimeout(() => {
+      auditRecordsService.saveSession(session)
+        .then(() => setDatabaseStatus('synced'))
+        .catch(() => setDatabaseStatus('error'));
+    }, 900);
+
+    return () => window.clearTimeout(saveTimer);
+  }, [metadata, responses, cap, isOnline]);
 
   const loadDraft = (id: string) => {
     const session = storage.getSession(id);
@@ -136,7 +154,7 @@ function App() {
             { id: 'audit', label: 'Audit', icon: <ClipboardCheck className="w-4 h-4" /> },
             { id: 'results', label: 'Score', icon: <Award className="w-4 h-4" /> },
             { id: 'cap', label: 'CAP', icon: <FileWarning className="w-4 h-4" /> },
-            { id: 'sync', label: 'Sync', icon: <SyncIcon className="w-4 h-4" /> }
+            { id: 'sync', label: 'Records', icon: <Database className="w-4 h-4" /> }
           ].map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -189,10 +207,12 @@ function App() {
           )}
 
           {activeTab === 'sync' && (
-            <CloudSync
+            <RecordsAutosave
               drafts={drafts}
               onLoadDraft={loadDraft}
               onDeleteDraft={deleteDraft}
+              isOnline={isOnline}
+              databaseStatus={databaseStatus}
             />
           )}
         </section>

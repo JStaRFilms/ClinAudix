@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { CHECKLISTS } from '../data/checklists';
 import { Hospital, User, Calendar, Shield } from 'lucide-react';
+import { facilitiesService, type Facility } from '../services/facilities';
 
 interface AuditMetadata {
   id: string;
@@ -16,6 +17,20 @@ interface AuditMetadataFormProps {
 }
 
 export const AuditMetadataForm: React.FC<AuditMetadataFormProps> = ({ metadata, onChange }) => {
+  const [facilities, setFacilities] = useState<Facility[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    facilitiesService.getFacilities().then((list) => {
+      if (active) {
+        setFacilities(list);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const handleFieldChange = (field: keyof AuditMetadata, value: string) => {
     onChange({
       ...metadata,
@@ -42,12 +57,20 @@ export const AuditMetadataForm: React.FC<AuditMetadataFormProps> = ({ metadata, 
           </label>
           <input
             id="hospital-name"
+            list="facilities-datalist"
             type="text"
             className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
             placeholder="e.g., General Hospital, Lagos"
             value={metadata.hospitalName}
             onChange={(e) => handleFieldChange('hospitalName', e.target.value)}
           />
+          <datalist id="facilities-datalist">
+            {facilities.map((fac) => (
+              <option key={fac.id} value={fac.name}>
+                {fac.state} State
+              </option>
+            ))}
+          </datalist>
         </div>
 
         {/* Auditor Name */}

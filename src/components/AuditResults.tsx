@@ -97,7 +97,7 @@ export const AuditResults: React.FC<AuditResultsProps> = ({ unit, responses, onN
         label: 'Red Zone (Critical Risk)',
         color: 'text-rose-400 bg-rose-500/10 border-rose-500/30',
         barColor: 'bg-rose-500',
-        desc: 'Critical risk. Requires immediate escalation, weekly spot-checks, and a full RCA CAP.',
+        desc: 'Critical risk. Requires immediate escalation, weekly spot-checks, and a detailed Corrective Action Plan.',
         icon: <XOctagon className="w-8 h-8 text-rose-400" />,
         needsCap: true,
       };
@@ -169,7 +169,7 @@ export const AuditResults: React.FC<AuditResultsProps> = ({ unit, responses, onN
       {zone.needsCap && (
         <div className="bg-gradient-to-r from-amber-500/10 to-rose-500/10 border border-amber-500/30 rounded-2xl p-6 text-center space-y-4">
           <p className="text-sm text-slate-300">
-            Due to the current rating ({stats.overallPercent}%), a **Corrective Action Plan (CAP)** must be generated to satisfy facility quality policies.
+            Due to the current compliance score ({stats.overallPercent}%), a Corrective Action Plan must be created to address the gaps.
           </p>
           <button
             onClick={onNavigateToCap}

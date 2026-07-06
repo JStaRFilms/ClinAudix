@@ -1,4 +1,4 @@
-import type { SavedDraft } from '../components/CloudSync';
+import type { SavedDraft } from '../components/RecordsAutosave';
 import type { CorrectiveActionPlan } from '../components/CorrectiveActionPlanBuilder';
 
 export interface AuditMetadata {
