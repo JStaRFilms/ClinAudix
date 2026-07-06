@@ -1,3 +1,4 @@
+import { getDeviceId } from './device';
 import type { AuditSession } from './storage';
 
 export type DatabaseSaveStatus = 'idle' | 'saving' | 'synced' | 'offline' | 'error';
@@ -10,7 +11,10 @@ export const auditRecordsService = {
   async saveSession(session: AuditSession): Promise<void> {
     const response = await fetch('/api/audit-records', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-ClinAudix-Device-Id': getDeviceId(),
+      },
       body: JSON.stringify(session),
     });
 
@@ -20,7 +24,9 @@ export const auditRecordsService = {
   },
 
   async listRecords(): Promise<RemoteAuditRecord[]> {
-    const response = await fetch('/api/audit-records');
+    const response = await fetch('/api/audit-records', {
+      headers: { 'X-ClinAudix-Device-Id': getDeviceId() },
+    });
     if (!response.ok) {
       throw new Error('Unable to load remote audit records');
     }

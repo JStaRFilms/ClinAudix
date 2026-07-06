@@ -29,7 +29,8 @@ const sql = neon(databaseUrl);
 
 await sql`
   CREATE TABLE IF NOT EXISTS audit_records (
-    id VARCHAR(50) PRIMARY KEY,
+    id VARCHAR(50) NOT NULL,
+    device_id VARCHAR(128) NOT NULL DEFAULT 'legacy-device',
     facility_name VARCHAR(255) NOT NULL,
     facility_location VARCHAR(255) NOT NULL DEFAULT '',
     auditor_name VARCHAR(255) NOT NULL,
@@ -43,9 +44,27 @@ await sql`
 `;
 
 await sql`
+  ALTER TABLE audit_records ADD COLUMN IF NOT EXISTS device_id VARCHAR(128) NOT NULL DEFAULT 'legacy-device'
+`;
+
+await sql`
   ALTER TABLE audit_records ADD COLUMN IF NOT EXISTS facility_location VARCHAR(255) NOT NULL DEFAULT ''
 `;
 
+await sql`
+  ALTER TABLE audit_records ALTER COLUMN id SET NOT NULL
+`;
+
+await sql`
+  ALTER TABLE audit_records ALTER COLUMN device_id SET NOT NULL
+`;
+
+await sql`ALTER TABLE audit_records DROP CONSTRAINT IF EXISTS audit_records_pkey`;
+await sql`ALTER TABLE audit_records DROP CONSTRAINT IF EXISTS audit_records_device_id_id_pkey`;
+await sql`ALTER TABLE audit_records ADD CONSTRAINT audit_records_device_id_id_pkey PRIMARY KEY (device_id, id)`;
+
+await sql`CREATE INDEX IF NOT EXISTS idx_audit_records_device ON audit_records(device_id)`;
+await sql`CREATE INDEX IF NOT EXISTS idx_audit_records_device_updated ON audit_records(device_id, updated_at DESC)`;
 await sql`CREATE INDEX IF NOT EXISTS idx_audit_records_facility ON audit_records(facility_name)`;
 await sql`CREATE INDEX IF NOT EXISTS idx_audit_records_date ON audit_records(audit_date)`;
 await sql`CREATE INDEX IF NOT EXISTS idx_audit_records_unit ON audit_records(unit_id)`;

@@ -5,9 +5,24 @@ function toIsoDate(value) {
   return String(value ?? '');
 }
 
+function getDeviceId(request) {
+  const raw = request.headers['x-clinaudix-device-id'];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value || typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!/^clinaudix-[a-zA-Z0-9-]{10,96}$/.test(trimmed)) return null;
+  return trimmed;
+}
+
 export default async function handler(request, response) {
   if (!process.env.DATABASE_URL) {
     response.status(503).json({ error: 'DATABASE_URL is not configured on the server.' });
+    return;
+  }
+
+  const deviceId = getDeviceId(request);
+  if (!deviceId) {
+    response.status(400).json({ error: 'A valid device identifier is required.' });
     return;
   }
 
@@ -16,8 +31,9 @@ export default async function handler(request, response) {
   try {
     if (request.method === 'GET') {
       const rows = await sql`
-        SELECT id, facility_name, facility_location, auditor_name, audit_date, unit_id, responses, cap, updated_at, created_at
+        SELECT id, device_id, facility_name, facility_location, auditor_name, audit_date, unit_id, responses, cap, updated_at, created_at
         FROM audit_records
+        WHERE device_id = ${deviceId}
         ORDER BY updated_at DESC
         LIMIT 100
       `;
@@ -54,6 +70,7 @@ export default async function handler(request, response) {
       await sql`
         INSERT INTO audit_records (
           id,
+          device_id,
           facility_name,
           facility_location,
           auditor_name,
@@ -64,6 +81,7 @@ export default async function handler(request, response) {
           updated_at
         ) VALUES (
           ${metadata.id},
+          ${deviceId},
           ${metadata.hospitalName},
           ${metadata.location ?? ''},
           ${metadata.auditorName ?? ''},
@@ -73,7 +91,7 @@ export default async function handler(request, response) {
           ${JSON.stringify(payload.cap ?? null)},
           ${updatedAt}
         )
-        ON CONFLICT (id) DO UPDATE SET
+        ON CONFLICT (device_id, id) DO UPDATE SET
           facility_name = EXCLUDED.facility_name,
           facility_location = EXCLUDED.facility_location,
           auditor_name = EXCLUDED.auditor_name,

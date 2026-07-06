@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0f0d" />
+      <stop offset="60%" stop-color="#145951" />
+      <stop offset="100%" stop-color="#24978a" />
+    </linearGradient>
+
+    <!-- Glowing Accent Gradient -->
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#44c6b8" />
+      <stop offset="100%" stop-color="#82a859" />
+    </linearGradient>
+
+    <!-- Soft Shadow for Overlay Elements -->
+    <filter id="dropShadow" x="-10%" y="-10%" width="120%" height="120%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#050807" flood-opacity="0.5" />
+    </filter>
+  </defs>
+
+  <!-- Background Base Container -->
+  <rect width="512" height="512" rx="128" fill="url(#bgGrad)" />
+  
+  <!-- Subtle inner border for premium glossy finish -->
+  <rect x="8" y="8" width="496" height="496" rx="120" stroke="#f2ebe1" stroke-opacity="0.12" stroke-width="6" />
+
+  <!-- Stylized Clinical Medical Cross (Background Layer of Logo) -->
+  <g filter="url(#dropShadow)" opacity="0.9">
+    <!-- Vertical Cross Bar -->
+    <rect x="226" y="120" width="60" height="272" rx="30" fill="#f2ebe1" fill-opacity="0.9" />
+    <!-- Horizontal Cross Bar -->
+    <rect x="120" y="226" width="272" height="60" rx="30" fill="#f2ebe1" fill-opacity="0.9" />
+  </g>
+
+  <!-- Stylized Audit Checkmark / Stethoscope Loop (Foreground Layer) -->
+  <path d="M150 260 L230 340 L380 180" 
+        stroke="url(#accentGrad)" 
+        stroke-width="36" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" 
+        filter="url(#dropShadow)" />
+
+  <!-- Small geometric accent dots representing units or status points -->
+  <circle cx="160" cy="160" r="14" fill="#bf6d15" filter="url(#dropShadow)" /> <!-- Warm Amber -->
+  <circle cx="352" cy="352" r="14" fill="#82a859" filter="url(#dropShadow)" /> <!-- Clinical Olive -->
+</svg>

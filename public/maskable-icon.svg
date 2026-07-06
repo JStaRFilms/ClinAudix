@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0f0d" />
+      <stop offset="58%" stop-color="#145951" />
+      <stop offset="100%" stop-color="#24978a" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#44c6b8" />
+      <stop offset="100%" stop-color="#82a859" />
+    </linearGradient>
+    <radialGradient id="safeGlow" cx="50%" cy="50%" r="58%">
+      <stop offset="0%" stop-color="#24978a" stop-opacity="0.34" />
+      <stop offset="70%" stop-color="#145951" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#0a0f0d" stop-opacity="0" />
+    </radialGradient>
+    <filter id="dropShadow" x="-10%" y="-10%" width="120%" height="120%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#050807" flood-opacity="0.5" />
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bgGrad)" />
+  <rect width="512" height="512" fill="url(#safeGlow)" />
+  <rect x="48" y="48" width="416" height="416" rx="104" stroke="#f2ebe1" stroke-opacity="0.12" stroke-width="6" />
+
+  <g transform="translate(36 36) scale(0.86)">
+    <g filter="url(#dropShadow)" opacity="0.92">
+      <rect x="226" y="120" width="60" height="272" rx="30" fill="#f2ebe1" fill-opacity="0.9" />
+      <rect x="120" y="226" width="272" height="60" rx="30" fill="#f2ebe1" fill-opacity="0.9" />
+    </g>
+    <path d="M150 260 L230 340 L380 180" stroke="url(#accentGrad)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" filter="url(#dropShadow)" />
+    <circle cx="160" cy="160" r="14" fill="#bf6d15" filter="url(#dropShadow)" />
+    <circle cx="352" cy="352" r="14" fill="#82a859" filter="url(#dropShadow)" />
+  </g>
+</svg>

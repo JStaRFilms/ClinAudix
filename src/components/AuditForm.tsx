@@ -13,9 +13,10 @@ interface AuditFormProps {
   unit: Unit;
   responses: AuditResponses;
   onResponseChange: (itemId: string, value: 'yes' | 'no' | number | null, comment?: string) => void;
+  isContextEditOpen?: boolean;
 }
 
-export const AuditForm: React.FC<AuditFormProps> = ({ unit, responses, onResponseChange }) => {
+export const AuditForm: React.FC<AuditFormProps> = ({ unit, responses, onResponseChange, isContextEditOpen = false }) => {
   const [activeDomainIndex, setActiveDomainIndex] = useState(0);
   const [activeGuidanceId, setActiveGuidanceId] = useState<string | null>(null);
   const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
@@ -46,7 +47,7 @@ export const AuditForm: React.FC<AuditFormProps> = ({ unit, responses, onRespons
   return (
     <div className="space-y-6">
       {/* Domain Navigation Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-3 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+      <div className={`sticky ${isContextEditOpen ? 'top-[275px] sm:top-[212px]' : 'top-[108px]'} z-30 bg-slate-900/95 backdrop-blur-md -mx-4 px-4 py-2.5 border-b border-slate-800/80 flex gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent transition-all duration-200 md:mx-0 md:px-0`}>
         {unit.domains.map((domain, index) => {
           const progress = getDomainProgress(domain.id);
           const isActive = index === activeDomainIndex;

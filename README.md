@@ -4,15 +4,14 @@ Mobile-first PWA for monthly hospital quality and emergency-preparedness inspect
 
 ## What is included
 
-- Responsive React + TypeScript app generated with Anti-Gravity CLI.
+- Responsive React + TypeScript app.
 - Installable PWA manifest and service worker for offline use.
 - Hospital/auditor/date/unit setup.
 - Step-by-step checklist tabs for A&E, Labour Ward, Theatre, Neonatal, and Paediatric units.
 - Yes/No and 1–5 compliance controls.
 - Info criteria beside each checklist item.
 - Local draft autosave and draft management.
-- Cloud-sync scaffold UI for a future secure endpoint/token integration.
-- Results dashboard and corrective-action-plan builder.
+- Results dashboard and corrective-action-plan (CAP) builder.
 
 ## Run locally
 
@@ -27,6 +26,18 @@ pnpm run dev
 pnpm run build
 pnpm run lint
 ```
+
+## Domain, Deployment & SEO Notes
+
+- **Domain**: `https://clinaudix.jstarstudios.com`
+- **Canonical URL**: All routes point canonically to `https://clinaudix.jstarstudios.com/`.
+- **Search Configuration**: 
+  - `public/robots.txt` governs crawler access and points to `public/sitemap.xml`.
+  - `public/sitemap.xml` provides index coverage for the main site URL.
+- **OpenGraph & Twitter Card**: Fully configured inside `index.html` referencing `/social-preview.svg` for rich card previews.
+- **PWA Manifest & Assets**:
+  - The PWA manifest at `public/manifest.json` specifies categories (`["medical", "productivity", "utilities"]`), standard icons (`public/logo.svg`), maskable icon (`public/maskable-icon.svg`), screenshots, and home screen action shortcuts (Start New Audit, View Saved Records).
+  - PWA uses local storage key prefix `clinaudix_audit_` to maintain backward-compatibility with existing audits.
 
 ## Source material
 

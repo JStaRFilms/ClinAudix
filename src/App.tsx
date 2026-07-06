@@ -11,7 +11,15 @@ import { storage } from './services/storage';
 import type { AuditMetadata, AuditResponses, AuditSession } from './services/storage';
 import { auditRecordsService } from './services/auditRecords';
 import type { DatabaseSaveStatus } from './services/auditRecords';
-import { Wifi, WifiOff, FileText, ClipboardCheck, Award, FileWarning, Database, Stethoscope } from 'lucide-react';
+import { createAuditId } from './services/device';
+import { Wifi, WifiOff, FileText, ClipboardCheck, Award, FileWarning, Database, Stethoscope, Pencil } from 'lucide-react';
+
+const getInitialTab = (): 'metadata' | 'audit' | 'results' | 'cap' | 'sync' => {
+  const shortcut = new URLSearchParams(window.location.search).get('shortcut');
+  if (shortcut === 'new-audit') return 'metadata';
+  if (shortcut === 'records') return 'sync';
+  return 'metadata';
+};
 
 const createEmptyCap = (): CorrectiveActionPlan => ({
   deficiency: '',
@@ -29,13 +37,14 @@ const createEmptyCap = (): CorrectiveActionPlan => ({
 
 function App() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [activeTab, setActiveTab] = useState<'metadata' | 'audit' | 'results' | 'cap' | 'sync'>('metadata');
+  const [activeTab, setActiveTab] = useState<'metadata' | 'audit' | 'results' | 'cap' | 'sync'>(getInitialTab);
   const [drafts, setDrafts] = useState<SavedDraft[]>([]);
   const [databaseStatus, setDatabaseStatus] = useState<DatabaseSaveStatus>('idle');
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   // Active Audit State
   const [metadata, setMetadata] = useState<AuditMetadata>({
-    id: Date.now().toString(),
+    id: createAuditId(),
     hospitalName: '',
     location: '',
     auditorName: '',
@@ -57,7 +66,7 @@ function App() {
   );
 
   const startNewSessionFromMatch = () => {
-    const newSessionId = Date.now().toString();
+    const newSessionId = createAuditId();
     setMetadata(prev => ({
       ...prev,
       id: newSessionId
@@ -118,7 +127,7 @@ function App() {
     setDrafts(storage.listDrafts());
     if (metadata.id === id) {
       setMetadata({
-        id: Date.now().toString(),
+        id: createAuditId(),
         hospitalName: '',
         location: '',
         auditorName: '',
@@ -158,13 +167,115 @@ function App() {
         </div>
       </header>
 
-      {/* Session Details Indicator (Pinned Info Banner) */}
-      {metadata.hospitalName && (
-        <section className="bg-slate-900 border-b border-slate-800/80 px-4 py-2 text-xs text-slate-350">
-          <div className="max-w-4xl mx-auto flex flex-wrap gap-x-6 gap-y-1 justify-between font-medium">
-            <span>Facility: <strong className="text-white">{metadata.hospitalName}</strong>{metadata.location && <span className="text-slate-400"> ({metadata.location})</span>}</span>
-            <span>Unit: <strong className="text-indigo-300">{currentUnit.name}</strong></span>
-            <span>Auditor: <strong className="text-white">{metadata.auditorName || 'Not Set'}</strong></span>
+      {/* Session Details Indicator (Sticky compact context/edit strip) */}
+      {activeTab !== 'metadata' && (
+        <section className="bg-slate-900/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-2 sticky top-[64px] z-40 shadow-sm transition-all duration-200">
+          <div className="max-w-4xl mx-auto flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 flex-1 min-w-0 font-medium text-slate-300">
+                {/* Hospital and Location */}
+                <div className="truncate flex items-center gap-1">
+                  <span className="text-slate-500">Facility:</span>
+                  <span className="font-semibold text-slate-150">
+                    {metadata.hospitalName ? (
+                      metadata.hospitalName
+                    ) : (
+                      <span className="italic text-slate-500">Not Set</span>
+                    )}
+                  </span>
+                  {metadata.location && (
+                    <span className="text-slate-400 font-normal">({metadata.location})</span>
+                  )}
+                </div>
+
+                {/* Inline Unit select */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-slate-500">Unit:</span>
+                  <select
+                    id="sticky-unit-select"
+                    value={metadata.unitId}
+                    onChange={(e) => setMetadata(prev => ({ ...prev, unitId: e.target.value }))}
+                    className="bg-slate-800 border border-slate-700/60 rounded-lg px-2 py-0.5 text-xs text-indigo-300 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                  >
+                    {Object.values(CHECKLISTS).map((unit) => (
+                      <option key={unit.id} value={unit.id} className="bg-slate-900 text-slate-200">
+                        {unit.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Auditor Info */}
+                <div className="hidden sm:inline truncate flex items-center gap-1">
+                  <span className="text-slate-500">Auditor:</span>
+                  <span className="font-semibold text-slate-150">{metadata.auditorName || 'Not Set'}</span>
+                </div>
+              </div>
+
+              {/* Edit Info Trigger Button */}
+              <button
+                type="button"
+                onClick={() => setIsEditOpen(!isEditOpen)}
+                className="flex items-center gap-1 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-slate-300 rounded-lg text-[11px] font-semibold transition-all shrink-0 cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5 text-indigo-400" />
+                <span>{isEditOpen ? 'Close' : 'Edit Info'}</span>
+              </button>
+            </div>
+
+            {/* Expandable mini form */}
+            {isEditOpen && (
+              <div className="mt-2 pt-2 border-t border-slate-800/85 grid grid-cols-1 sm:grid-cols-3 gap-2.5 animate-in fade-in slide-in-from-top-1 duration-150">
+                <div>
+                  <label htmlFor="sticky-hospital-name" className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">
+                    Hospital Name
+                  </label>
+                  <input
+                    id="sticky-hospital-name"
+                    type="text"
+                    value={metadata.hospitalName}
+                    onChange={(e) => setMetadata(prev => ({ ...prev, hospitalName: e.target.value }))}
+                    className="w-full bg-slate-900 border border-slate-700/60 rounded-lg px-2.5 py-1 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-xs"
+                    placeholder="Hospital Name"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sticky-location" className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">
+                    Location
+                  </label>
+                  <input
+                    id="sticky-location"
+                    type="text"
+                    value={metadata.location || ''}
+                    onChange={(e) => setMetadata(prev => ({ ...prev, location: e.target.value }))}
+                    className="w-full bg-slate-900 border border-slate-700/60 rounded-lg px-2.5 py-1 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-xs"
+                    placeholder="Location"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sticky-auditor" className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">
+                    Auditor Name
+                  </label>
+                  <input
+                    id="sticky-auditor"
+                    type="text"
+                    value={metadata.auditorName || ''}
+                    onChange={(e) => setMetadata(prev => ({ ...prev, auditorName: e.target.value }))}
+                    className="w-full bg-slate-900 border border-slate-700/60 rounded-lg px-2.5 py-1 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-xs"
+                    placeholder="Auditor Name"
+                  />
+                </div>
+                <div className="sm:col-span-3 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditOpen(false)}
+                    className="px-2.5 py-1 bg-indigo-650 hover:bg-indigo-600 text-white font-semibold rounded-lg text-[11px] transition-all cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -241,6 +352,7 @@ function App() {
               onResponseChange={(itemId, value, comment) =>
                 setResponses((prev) => ({ ...prev, [itemId]: { value, comment } }))
               }
+              isContextEditOpen={isEditOpen}
             />
           )}
 
