@@ -1,5 +1,6 @@
-import React from 'react';
-import { Plus, Trash2, Save, FileSpreadsheet } from 'lucide-react';
+import { Plus, Trash2, Save, FileSpreadsheet, Download, FileText } from 'lucide-react';
+import type { AuditMetadata, AuditResponses } from '../services/storage';
+import type { Unit } from '../data/checklists';
 
 const resourceLabels: Record<'equipment' | 'training' | 'it', { label: string; placeholder: string }> = {
   equipment: {
@@ -49,9 +50,19 @@ interface CapBuilderProps {
   cap: CorrectiveActionPlan;
   onChange: (cap: CorrectiveActionPlan) => void;
   onSave: () => void;
+  metadata?: AuditMetadata;
+  unit?: Unit;
+  responses?: AuditResponses;
 }
 
-export const CorrectiveActionPlanBuilder: React.FC<CapBuilderProps> = ({ cap, onChange, onSave }) => {
+export const CorrectiveActionPlanBuilder: React.FC<CapBuilderProps> = ({
+  cap,
+  onChange,
+  onSave,
+  metadata,
+  unit,
+  responses
+}) => {
   const handleRootCauseToggle = (key: keyof CorrectiveActionPlan['rootCauses']) => {
     onChange({
       ...cap,
@@ -274,6 +285,43 @@ export const CorrectiveActionPlanBuilder: React.FC<CapBuilderProps> = ({ cap, on
           />
         </div>
       </div>
+
+      {/* Export Options (only shown if audit data provided) */}
+      {metadata && unit && responses && (
+        <div className="bg-slate-800/40 border border-slate-700/40 rounded-2xl p-5 space-y-3">
+          <div className="flex items-center gap-2 text-slate-200 font-semibold text-sm">
+            <Download className="w-4 h-4 text-indigo-400" />
+            <span>Export Quality Report</span>
+          </div>
+          <p className="text-xs text-slate-405 leading-normal">
+            Generate a full audit report including facility details, scores, compliance breakdown, checklist answers, and this corrective plan.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={async () => {
+                const { exportToPdf } = await import('../services/exportService');
+                exportToPdf(metadata, unit, responses, cap);
+              }}
+              className="flex items-center gap-1.5 bg-indigo-650 hover:bg-indigo-600 text-white font-semibold py-2 px-4 rounded-xl transition-all cursor-pointer text-xs shadow-md shadow-indigo-650/15"
+            >
+              <FileText className="w-4 h-4" /> Export PDF
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  const { exportToDocx } = await import('../services/exportService');
+                  await exportToDocx(metadata, unit, responses, cap);
+                } catch (err) {
+                  console.error("Docx export error:", err);
+                }
+              }}
+              className="flex items-center gap-1.5 bg-slate-750 hover:bg-slate-700 text-slate-200 font-semibold py-2 px-4 rounded-xl border border-slate-700 transition-all cursor-pointer text-xs shadow"
+            >
+              <FileText className="w-4 h-4 text-sky-400" /> Export Word
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Save Button */}
       <div className="flex justify-end">

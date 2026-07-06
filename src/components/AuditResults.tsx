@@ -1,6 +1,7 @@
-import React from 'react';
 import type { Unit } from '../data/checklists';
-import { ShieldCheck, AlertTriangle, XOctagon, ClipboardList, ArrowRight } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, XOctagon, ClipboardList, ArrowRight, Download, FileText } from 'lucide-react';
+import type { AuditMetadata } from '../services/storage';
+import type { CorrectiveActionPlan } from './CorrectiveActionPlanBuilder';
 
 interface AuditResponses {
   [itemId: string]: {
@@ -10,12 +11,14 @@ interface AuditResponses {
 }
 
 interface AuditResultsProps {
+  metadata: AuditMetadata;
   unit: Unit;
   responses: AuditResponses;
+  cap: CorrectiveActionPlan;
   onNavigateToCap: () => void;
 }
 
-export const AuditResults: React.FC<AuditResultsProps> = ({ unit, responses, onNavigateToCap }) => {
+export const AuditResults: React.FC<AuditResultsProps> = ({ metadata, unit, responses, cap, onNavigateToCap }) => {
   // Calculate scores helper
   const calculateScores = () => {
     let totalScore = 0;
@@ -162,6 +165,43 @@ export const AuditResults: React.FC<AuditResultsProps> = ({ unit, responses, onN
               </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* Export Card */}
+      <div className="bg-slate-800/40 border border-slate-700/40 rounded-2xl p-6 space-y-4">
+        <h4 className="font-semibold text-slate-200 flex items-center gap-2">
+          <Download className="w-5 h-5 text-indigo-400" />
+          Export Audit Report
+        </h4>
+        <p className="text-xs text-slate-400 leading-relaxed">
+          Generate and download a professional report of this audit in PDF format or editable Microsoft Word document (.docx). The report includes branding, facility details, compliance score breakdown, detailed answers, and the corrective action plan (if configured).
+        </p>
+        <div className="grid grid-cols-2 gap-4 pt-2">
+          <button
+            onClick={async () => {
+              const { exportToPdf } = await import('../services/exportService');
+              exportToPdf(metadata, unit, responses, cap);
+            }}
+            className="flex items-center justify-center gap-2 bg-indigo-650 hover:bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl transition-all cursor-pointer text-xs shadow-md shadow-indigo-650/15"
+          >
+            <FileText className="w-4.5 h-4.5" />
+            Export PDF
+          </button>
+          <button
+            onClick={async () => {
+              try {
+                const { exportToDocx } = await import('../services/exportService');
+                await exportToDocx(metadata, unit, responses, cap);
+              } catch (err) {
+                console.error("Docx export error:", err);
+              }
+            }}
+            className="flex items-center justify-center gap-2 bg-slate-750 hover:bg-slate-700 text-slate-200 font-semibold py-3 px-4 rounded-xl border border-slate-700 transition-all cursor-pointer text-xs shadow"
+          >
+            <FileText className="w-4.5 h-4.5 text-sky-400" />
+            Export Word
+          </button>
         </div>
       </div>
 

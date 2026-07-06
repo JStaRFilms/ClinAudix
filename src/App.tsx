@@ -358,8 +358,10 @@ function App() {
 
           {activeTab === 'results' && (
             <AuditResults
+              metadata={metadata}
               unit={currentUnit}
               responses={responses}
+              cap={cap}
               onNavigateToCap={() => setActiveTab('cap')}
             />
           )}
@@ -369,6 +371,9 @@ function App() {
               cap={cap}
               onChange={setCap}
               onSave={() => setActiveTab('sync')}
+              metadata={metadata}
+              unit={currentUnit}
+              responses={responses}
             />
           )}
 
